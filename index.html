@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>For Tabish ✨</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at center, #0a0a16 0%, #020205 100%);
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      position: relative;
+      touch-action: none;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    .top-header {
+      position: fixed;
+      top: 28px;
+      width: 100%;
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.5rem;
+      letter-spacing: 2px;
+      color: rgba(255, 255, 255, 0.85);
+      z-index: 10;
+      pointer-events: none;
+      text-shadow: 0 0 18px rgba(255, 100, 180, 0.35);
+    }
+
+    .bottom-hint {
+      position: fixed;
+      bottom: 32px;
+      width: 100%;
+      text-align: center;
+      font-size: 0.72rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.55);
+      z-index: 10;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    .center-message {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 1.1s ease, transform 1.1s ease;
+      padding: 20px;
+    }
+
+    .center-message.visible {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .center-message .kicker {
+      font-size: 0.75rem;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 14px;
+    }
+
+    .center-message .quote {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.1rem, 6vw, 4rem);
+      font-weight: 600;
+      font-style: italic;
+      color: #fff;
+      text-shadow: 0 0 28px rgba(255, 90, 160, 0.6), 0 0 60px rgba(130, 80, 255, 0.4);
+      margin-bottom: 14px;
+    }
+
+    .center-message .sub {
+      font-size: 0.7rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 34px;
+    }
+
+    .envelope-btn {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 14px 22px;
+      font-size: 2rem;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 25px rgba(255, 80, 150, 0.35);
+      animation: float 2.6s ease-in-out infinite;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .envelope-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 0 38px rgba(255, 80, 150, 0.6);
+    }
+
+    .envelope-label {
+      margin-top: 10px;
+      font-size: 0.68rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Glassmorphic Letter Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 4, 12, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .letter-card {
+      position: relative;
+      max-width: 440px;
+      width: 100%;
+      background: linear-gradient(145deg, rgba(40, 22, 48, 0.75), rgba(18, 12, 28, 0.85));
+      border: 1px solid rgba(255, 160, 200, 0.28);
+      border-radius: 22px;
+      padding: 36px 30px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), 0 0 40px rgba(255, 80, 150, 0.18);
+      text-align: center;
+      transform: translateY(20px) scale(0.95);
+      transition: transform 0.45s ease;
+    }
+
+    .modal-overlay.open .letter-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 14px;
+      right: 18px;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 1.5rem;
+      cursor: pointer;
+      transition: color 0.2s ease, transform 0.2s ease;
+    }
+
+    .close-btn:hover {
+      color: #fff;
+      transform: rotate(90deg);
+    }
+
+    .letter-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 2rem;
+      margin-bottom: 18px;
+      color: #ffd3e6;
+    }
+
+    .letter-card p {
+      font-size: 0.96rem;
+      line-height: 1.7;
+      color: rgba(255, 255, 255, 0.88);
+      margin-bottom: 22px;
+    }
+
+    .letter-card .signature {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: rgba(255, 200, 225, 0.9);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-header">two souls. one universe.</div>
+  <canvas id="scene"></canvas>
+
+  <div class="bottom-hint" id="hint">Drag the orbs together ✦</div>
+
+  <div class="center-message" id="revealMessage">
+    <div class="kicker">In 8 billion people</div>
+    <div class="quote">"...glad I found a bro like you."</div>
+    <div class="sub">Some friendships are written in the stars</div>
+    <button class="envelope-btn" id="openLetter" aria-label="Open Letter">💌</button>
+    <div class="envelope-label">Tap to open</div>
+  </div>
+
+  <div class="modal-overlay" id="modal">
+    <div class="letter-card">
+      <button class="close-btn" id="closeLetter" aria-label="Close">&times;</button>
+      <h2>Dear Tabish,</h2>
+      <p>
+        Out of everyone in this huge world, finding a real friend like you is rare.
+        Thanks for always having my back, bringing good energy, and making every
+        random moment worth remembering. No matter where life takes us next, you’ll
+        always be one of the realest ones.
+      </p>
+      <div class="signature">Always cheering for you,<br />— Dev</div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d');
+    const hint = document.getElementById('hint');
+    const revealMessage = document.getElementById('revealMessage');
+    const modal = document.getElementById('modal');
+    const openLetter = document.getElementById('openLetter');
+    const closeLetter = document.getElementById('closeLetter');
+
+    let w = (canvas.width = window.innerWidth);
+    let h = (canvas.height = window.innerHeight);
+
+    window.addEventListener('resize', () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      if (!merged) {
+        orbA.x = Math.min(orbA.x, w - 40);
+        orbA.y = Math.min(orbA.y, h - 40);
+        orbB.x = Math.min(orbB.x, w - 40);
+        orbB.y = Math.min(orbB.y, h - 40);
+      }
+    });
+
+    // Stars background
+    const stars = Array.from({ length: 130 }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.4 + 0.3,
+      alpha: Math.random() * 0.7 + 0.2,
+      twinkle: Math.random() * 0.02 + 0.005
+    }));
+
+    // Draggable orbs
+    const orbA = {
+      x: w * 0.28,
+      y: h * 0.45,
+      r: 22,
+      color: '#ff4d88',
+      glow: 'rgba(255, 77, 136, 0.75)',
+      label: 'TABISH'
+    };
+
+    const orbB = {
+      x: w * 0.72,
+      y: h * 0.55,
+      r: 22,
+      color: '#d875ff',
+      glow: 'rgba(216, 117, 255, 0.75)',
+      label: 'DEV'
+    };
+
+    let dragging = null;
+    let merged = false;
+    const particles = [];
+
+    function spawnTrail(x, y, color, count = 2) {
+      for (let i = 0; i < count; i++) {
+        particles.push({
+          x: x + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 14,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5,
+          life: 1,
+          decay: Math.random() * 0.02 + 0.015,
+          r: Math.random() * 2.8 + 1,
+          color
+        });
+      }
+    }
+
+    function spawnBurst(x, y) {
+      const colors = ['#ff4d88', '#ff85b3', '#d875ff', '#ffffff', '#ff3366'];
+      for (let i = 0; i < 110; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 1.2;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 1,
+          decay: Math.random() * 0.012 + 0.006,
+          r: Math.random() * 3.5 + 1.2,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function getPos(e) {
+      if (e.touches && e.touches.length) {
+        return { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      }
+      return { x: e.clientX, y: e.clientY };
+    }
+
+    function startDrag(e) {
+      if (merged) return;
+      const { x, y } = getPos(e);
+      if (Math.hypot(x - orbA.x, y - orbA.y) < orbA.r + 24) {
+        dragging = orbA;
+      } else if (Math.hypot(x - orbB.x, y - orbB.y) < orbB.r + 24) {
+        dragging = orbB;
+      }
+    }
+
+    function moveDrag(e) {
+      if (!dragging || merged) return;
+      const { x, y } = getPos(e);
+      dragging.x = x;
+      dragging.y = y;
+      spawnTrail(x, y, dragging.color, 3);
+
+      const dist = Math.hypot(orbA.x - orbB.x, orbA.y - orbB.y);
+      if (dist < orbA.r + orbB.r + 8) {
+        merged = true;
+        dragging = null;
+        const cx = (orbA.x + orbB.x) / 2;
+        const cy = (orbA.y + orbB.y) / 2;
+        spawnBurst(cx, cy);
+        hint.style.opacity = '0';
+        setTimeout(() => {
+          revealMessage.classList.add('visible');
+        }, 450);
+      }
+    }
+
+    function endDrag() {
+      dragging = null;
+    }
+
+    canvas.addEventListener('mousedown', startDrag);
+    window.addEventListener('mousemove', moveDrag);
+    window.addEventListener('mouseup', endDrag);
+
+    canvas.addEventListener('touchstart', startDrag, { passive: true });
+    window.addEventListener('touchmove', moveDrag, { passive: true });
+    window.addEventListener('touchend', endDrag);
+
+    openLetter.addEventListener('click', () => modal.classList.add('open'));
+    closeLetter.addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    function drawOrb(orb) {
+      ctx.save();
+      const grad = ctx.createRadialGradient(orb.x, orb.y, 2, orb.x, orb.y, orb.r * 2.4);
+      grad.addColorStop(0, '#fff');
+      grad.addColorStop(0.25, orb.color);
+      grad.addColorStop(1, 'transparent');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(orb.x, orb.y, orb.r * 2.4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = '500 10px Inter, sans-serif';
+      ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.textAlign = 'center';
+      ctx.fillText(orb.label, orb.x, orb.y + orb.r + 18);
+      ctx.restore();
+    }
+
+    function animate() {
+      ctx.fillStyle = 'rgba(4, 4, 12, 0.22)';
+      ctx.fillRect(0, 0, w, h);
+
+      // Stars
+      for (const s of stars) {
+        s.alpha += Math.sin(Date.now() * s.twinkle) * 0.005;
+        ctx.fillStyle = `rgba(255, 255, 255, ${Math.max(0.15, Math.min(0.9, s.alpha))})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!merged) {
+        // Soft ambient trails
+        if (Math.random() < 0.3) spawnTrail(orbA.x, orbA.y, orbA.color, 1);
+        if (Math.random() < 0.3) spawnTrail(orbB.x, orbB.y, orbB.color, 1);
+        drawOrb(orbA);
+        drawOrb(orbB);
+      }
+
+      // Particles
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = p.color;
+        ctx.globalAlpha = p.life;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
